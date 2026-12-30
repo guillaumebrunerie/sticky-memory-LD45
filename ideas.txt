@@ -1,0 +1,12 @@
+cards with paths on them that connect, sometimes they flip
+platformer where we live on a covering space
+platformer like motherload, with interesting stuff and bits of covering space
+start with black window, draw shapes, once you have connected components, they act as buttons to go to different worlds
+
+Start with grid of black tiles. You can click on a tile to flip it, depending on where you click it
+will flip differently. On the other side of tiles there a pictures, maybe paths that need to connect
+to each other, maybe simply a full picture. You click on two successive tiles, if they don’t touch
+each other then they just flip back, if they touch (by an edge) but are not compatible, they flip
+back too, but if they touch and are compatible, they merge into one bigger tile and flip back. Now
+this collection of two tiles will always be flipped together. It can only merge with another group
+of tiles if it makes a rectangle (otherwise flipping will be very weird)

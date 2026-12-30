@@ -1,0 +1,9 @@
+- 2x2 circle
+- 3x3 with one that need to be flipped
+- 2x4 where we need to move one piece to the other side
+
+
+Concepts:
+- tiles need to be connected
+- we can flip in two different directions
+- we can use flipping to move pieces around

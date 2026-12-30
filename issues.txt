@@ -1,0 +1,43 @@
+Programming
+-----------
+
+- effect when we win
+- effect when tiles do not for a rectangle
+
+- allow backtracking/unconnect
+  (maybe one step of undo, and possibility to completely split a tile, but losing lives or something)
+
+
+Graphics
+--------
+
+- better graphics for tiles
+- background
+
+
+Level design
+------------
+
+- more levels
+- more types of tiles that connect differently
+- restart?
+
+
+Sound design  AHAHAH
+------------
+
+- rudimentary music?
+- sound effects
+
+
+
+
+
+Done!
+-----
+
+X make tiles connect
+X effect when tiles connect
+X effect when tiles can’t connect
+X timing issues when clicking fast (including clicking on the arrows before it flips back)
+X graphics for backs of tiles
