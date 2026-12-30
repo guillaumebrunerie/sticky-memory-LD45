@@ -15,7 +15,7 @@ var levels =
          ['tile24', 'tile123', 'tile123', 'tile34'],
          ['tile12', 'tile23', 'tile23', 'tile13']],
 
-        // [['j1', 'j2', 'j3'], ['j4', 'j5', 'j6'], ['j7', 'j8', 'j9'], ['j10', 'j11', 'j12']],
+        // [['j1', 'j2', 'j3'], ['j4', 'j5', 'j6'], ['j7', 'j8', 'j9'], ['j10', 'j11', 'j12']]
 
         [['tile24', 'tile234', 'tile234', 'tile234', 'tile34'],
          ['tile124', 'tile1234', 'tile1234', 'tile1234', 'tile134'],
@@ -28,9 +28,10 @@ class GameScene extends Phaser.Scene {
     constructor(name, lvl) {
         super(name);
         this.lvl = lvl;
+        this.width = 800;
     }
 
-    initialize() {
+    initializeLvl(lvl) {
         if (this.tiles != null){
             for (var i = 0; i < this.tiles.length; i++) {
                 for (var j = 0; j < this.tiles[0].length; j++) {
@@ -39,17 +40,17 @@ class GameScene extends Phaser.Scene {
             }
         }
         
-        this.prepattern = levels[this.lvl];
+        this.prepattern = lvl;
         this.pattern = shuffle(this.prepattern);
 
-        this.width = this.prepattern[0].length;
-        this.height = this.prepattern.length;
+        this.w = this.prepattern[0].length;
+        this.h = this.prepattern.length;
         this.tilesize = 150;
-        this.left = (800 - this.tilesize * this.width) / 2 + this.tilesize/2;
-        this.top = 100 + (4 - this.height) * this.tilesize / 2;
-        
+        this.left = (this.width - this.tilesize * this.w) / 2 + this.tilesize/2;
+        this.top = 100 + (4 - this.h) * this.tilesize / 2;
+
         this.tiles = [];
-        for (var i = 0; i < this.height; i++) {
+        for (var i = 0; i < this.h; i++) {
             this.tiles[i] = [];
         }
 
@@ -58,11 +59,12 @@ class GameScene extends Phaser.Scene {
         this.locked = 0;
         this.verticalMode = false;
         this.winb = false;
-        for (var i = 0; i < this.height; i++) {
-            for (var j = 0; j < this.width; j++) {
+        for (var i = 0; i < this.h; i++) {
+            for (var j = 0; j < this.w; j++) {
                 var x = j * this.tilesize + this.left;
                 var y = i * this.tilesize + this.top;
-                this.tiles[i][j] = this.add.image(x, y, 'back-1111');
+                this.tiles[i][j] = this.add.image(x, y, 'back-1111').setInteractive();
+                this.tiles[i][j].on('pointerdown', function (self, i, j) {return function() {self.pointerdown(i, j)}}(this, i, j));
                 this.pattern[i][j].connectedComponent = {i: i, j: j, w:1, h:1};
                 this.tiles[i][j].setCrop(3, 3, 144, 144);
             }
@@ -114,21 +116,22 @@ class GameScene extends Phaser.Scene {
         this.load.image('tile134', 'assets/tile134.png');
         this.load.image('tile234', 'assets/tile234.png');
         this.load.image('tile1234', 'assets/tile1234.png');
-        // this.load.image('j1', 'assets/Joconde1.jpg');
-        // this.load.image('j2', 'assets/Joconde2.jpg');
-        // this.load.image('j3', 'assets/Joconde3.jpg');
-        // this.load.image('j4', 'assets/Joconde4.jpg');
-        // this.load.image('j5', 'assets/Joconde5.jpg');
-        // this.load.image('j6', 'assets/Joconde6.jpg');
-        // this.load.image('j7', 'assets/Joconde7.jpg');
-        // this.load.image('j8', 'assets/Joconde8.jpg');
-        // this.load.image('j9', 'assets/Joconde9.jpg');
-        // this.load.image('j10', 'assets/Joconde10.jpg');
-        // this.load.image('j11', 'assets/Joconde11.jpg');
-        // this.load.image('j12', 'assets/Joconde12.jpg');
+        this.load.image('j1', 'assets/Joconde1.jpg');
+        this.load.image('j2', 'assets/Joconde2.jpg');
+        this.load.image('j3', 'assets/Joconde3.jpg');
+        this.load.image('j4', 'assets/Joconde4.jpg');
+        this.load.image('j5', 'assets/Joconde5.jpg');
+        this.load.image('j6', 'assets/Joconde6.jpg');
+        this.load.image('j7', 'assets/Joconde7.jpg');
+        this.load.image('j8', 'assets/Joconde8.jpg');
+        this.load.image('j9', 'assets/Joconde9.jpg');
+        this.load.image('j10', 'assets/Joconde10.jpg');
+        this.load.image('j11', 'assets/Joconde11.jpg');
+        this.load.image('j12', 'assets/Joconde12.jpg');
 
         this.load.image('spark', 'assets/spark.png');
         this.load.image('spark2', 'assets/spark2.png');
+
         // Create textures
         function createTextureBackCard(name, top, right, left, down, self) {
             var graph = self.make.graphics().setVisible(false);
@@ -182,46 +185,84 @@ class GameScene extends Phaser.Scene {
     
     create() {
         this.add.rectangle(400, 450, 800, 900, 0xFFFFFF);
-        this.initialize();
-        this.input.on('pointerdown', function (self) {return function(pointer) {self.click(pointer, self)}}(this));
+        this.initializeLvl(levels[this.lvl]);
 
         this.button = this.add.image(300, 4 * this.tilesize + 125, 'arrows').setInteractive()
             .on('pointerdown', function (self) {return function() {if (self.locked == 0) {self.verticalMode = ! self.verticalMode; self.button.setTexture(self.verticalMode ? 'arrows2' : 'arrows' );}}}(this));
         this.button2 = this.add.image(500, 4 * this.tilesize + 125, 'dismantle').setInteractive().on('pointerdown', function(self) {return function() {if (self.locked == 0) {self.dismantle()}}}(this));
     }
 
-    click(pointer, self) {
-        var i = Math.round((pointer.y - self.top) / self.tilesize);
-        var j = Math.round((pointer.x - self.left) / self.tilesize);
-        var x = pointer.x;
-        var y = pointer.y;
+    pointerdown(i, j) {
+        console.log("pointerdown " + i + " " + j);
+        this.tweens.add({
+            targets     : this.tiles[i][j],
+            scale       : 0.9,
+            ease        : 'EaseOut',
+            duration    : 50,
+        });
+        this.tiles[i][j].on('pointerup', function (self, i, j) {return function() {self.pointerup(i, j)}}(this, i, j));
+        this.tiles[i][j].on('pointerout', function (self, i, j) {return function() {self.pointerout(i, j)}}(this, i, j));
+        this.tiles[i][j].timer = this.time.delayedCall(600, this.rotate, [i, j], this);
+    }
 
-        if (i < 0 || j < 0 || i >= self.height || j >= self.width)
+    pointerreset(name, i, j) {
+        console.log(name + i + " " + j);
+        this.tiles[i][j].off('pointerout');
+        this.tiles[i][j].off('pointerup');
+        if (this.tiles[i][j].timer)
+            this.tiles[i][j].timer.destroy();
+    }
+    
+    pointerout(i, j) {
+        this.pointerreset('pointerout', i, j);
+
+        this.tweens.add({
+            targets     : this.tiles[i][j],
+            scale       : 1,
+            ease        : 'Linear',
+            duration    : 50,
+        });
+    }
+
+    pointerup(i, j) {
+        this.pointerreset('pointerup', i, j);
+
+        this.tiles[i][j].scale = 1;
+        if (this.locked > 0)
             return;
-        if (self.locked > 0)
-            return;
-        if (self.isVisible(i, j)) {
-            self.locked++;
-            self.reset();
+        if (this.isVisible(i, j)) {
+            this.locked++;
+            this.reset();
             return;
         }
 
         // We flip it
-        self.flip(self.pattern[i][j].connectedComponent, false);
-        if (self.flipped != null) {
+        this.flip(this.pattern[i][j].connectedComponent, false);
+        if (this.flipped != null) {
             // If another one is flipped, we try to connect them
-            self.flipped2 = self.pattern[i][j].connectedComponent
-            self.connect(self.flipped, self.flipped2);
+            this.flipped2 = this.pattern[i][j].connectedComponent
+            this.connect(this.flipped, this.flipped2);
 
             // And then we reset
-            self.locked++;
-            self.time.delayedCall(self.emitter.shouldExplode ? 1300 : 1000, self.reset, [], self);
+            this.locked++;
+            this.time.delayedCall(this.emitter.shouldExplode ? 1300 : 1000, this.reset, [], this);
         }
         else {
-            self.flipped = self.pattern[i][j].connectedComponent;
+            this.flipped = this.pattern[i][j].connectedComponent;
         }
     }
 
+    rotate(i, j) {
+        this.pointerreset('rotate', i, j);
+
+        this.tweens.add({
+            targets  : this.tiles[i][j],
+            angle    : this.tiles[i][j].angle + 180,
+            scale    : 1,
+            ease     : 'Quad.easeInOut',
+            duration : 300});
+    }
+    
     getBackTexture(i, j) {
         var cc = this.pattern[i][j].connectedComponent;
         var a = (j == cc.j);
@@ -284,7 +325,7 @@ class GameScene extends Phaser.Scene {
                     self.locked--;
                     if (self.emitter.shouldExplode) {
                         self.emitter.explode();
-                        if (self.pattern[i][j].connectedComponent.w == self.width && self.pattern[i][j].connectedComponent.h == self.height)
+                        if (self.pattern[i][j].connectedComponent.w == self.w && self.pattern[i][j].connectedComponent.h == self.h)
                             self.time.delayedCall(2000, self.win, [], self);
                     }
                     self.emitter.shouldExplode = false;
@@ -301,8 +342,8 @@ class GameScene extends Phaser.Scene {
         if (! this.shake)
             return;
         this.shake = false;
-        for (var i = 0; i < this.height; i++) {
-            for (var j = 0; j < this.width; j++) {
+        for (var i = 0; i < this.h; i++) {
+            for (var j = 0; j < this.w; j++) {
                 if (this.tiles[i][j].shake) {
                     this.tiles[i][j].shake = false;
                     this.tweens.add({
@@ -422,8 +463,8 @@ class GameScene extends Phaser.Scene {
     }
 
     updateCropping() {
-        for (var i = 0; i < this.height; i++) {
-            for (var j = 0; j < this.width; j++) {
+        for (var i = 0; i < this.h; i++) {
+            for (var j = 0; j < this.w; j++) {
                 var cc = this.pattern[i][j].connectedComponent;
                 var left = (j == cc.j) ? 3 : 0;
                 var top = (i == cc.i) ? 3 : 0;
@@ -513,7 +554,7 @@ class GameScene extends Phaser.Scene {
     win() {
         this.winb = true;
         this.lvl++;
-        this.initialize();
+        this.initializeLvl(levels[this.lvl]);
     }
 }
 
@@ -582,13 +623,13 @@ function shuffleRec(pattern, i0, j0) {
 }
 
 function shuffle(prepattern) {
-    var height = prepattern.length;
-    var width = prepattern[0].length;
+    var h = prepattern.length;
+    var w = prepattern[0].length;
     var pattern = [];
-    for (var i = 0; i < height; i++) {
+    for (var i = 0; i < h; i++) {
         pattern[i] = [];
-        for (var j = 0; j < width; j++) {
-            pattern[i][j] = {tile: prepattern[i][j], flipped: false, connectedComponent: {i:0, j:0, w:width, h:height}}
+        for (var j = 0; j < w; j++) {
+            pattern[i][j] = {tile: prepattern[i][j], flipped: false, connectedComponent: {i:0, j:0, w:w, h:h}}
         }
     }
     shuffleRec(pattern, 0, 0);
